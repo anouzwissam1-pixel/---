@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14532B">
+<title>مفكرة المختار — تنظيم المواعيد</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مفكرة المختار">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --green:#14532B; --green-dark:#0C3A1D; --gold:#C9A227;
+  --ink:#1F2937; --muted:#6B7280; --bg:#F7F8F5; --card:#FFFFFF;
+  --line:#E4E7E1; --free:#E8F5EC; --free-ink:#166534; --danger:#B91C1C;
+  --radius:14px;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0; padding:0;}
+body{font-family:'Cairo',sans-serif; background:var(--bg); color:var(--ink); padding-bottom:90px;}
+
+header{background:linear-gradient(160deg,var(--green),var(--green-dark)); color:#fff; padding:18px 16px 14px; position:sticky; top:0; z-index:20; box-shadow:0 2px 10px rgba(0,0,0,.15);}
+header h1{margin:0; font-size:20px; font-weight:800; letter-spacing:.3px;}
+header .sub{font-size:12.5px; opacity:.85; font-weight:600; margin-top:2px;}
+header .today-count{position:absolute; left:16px; top:18px; background:var(--gold); color:#1F1500; font-weight:800; font-size:13px; border-radius:999px; padding:4px 12px;}
+
+.tabs{display:flex; background:var(--card); border-bottom:1px solid var(--line); position:sticky; top:66px; z-index:19;}
+.tabs button{flex:1; border:0; background:none; font-family:inherit; font-size:14.5px; font-weight:700; color:var(--muted); padding:12px 4px; border-bottom:3px solid transparent; cursor:pointer;}
+.tabs button.active{color:var(--green); border-bottom-color:var(--gold);}
+
+main{padding:14px; max-width:640px; margin:0 auto;}
+.hidden{display:none !important;}
+
+.notice{background:#FFF7E0; border:1px solid #EAD48A; color:#6B5200; border-radius:var(--radius); padding:10px 12px; font-size:13px; font-weight:600; margin-bottom:12px;}
+.notice button{background:var(--green); color:#fff; border:0; border-radius:8px; font-family:inherit; font-weight:700; font-size:13px; padding:6px 14px; margin-top:6px; cursor:pointer;}
+
+/* ===== خط اليوم (timeline) ===== */
+.section-title{font-size:15px; font-weight:800; color:var(--green); margin:16px 2px 8px; display:flex; align-items:center; gap:8px;}
+.section-title::after{content:""; flex:1; height:1px; background:var(--line);}
+.timeline{position:relative; margin:4px 0 8px; padding-right:18px;}
+.timeline::before{content:""; position:absolute; right:6px; top:6px; bottom:6px; width:2px; background:var(--line); border-radius:2px;}
+.t-item{position:relative; margin-bottom:10px;}
+.t-item::before{content:""; position:absolute; right:-16.5px; top:16px; width:11px; height:11px; border-radius:50%; background:var(--green); border:2px solid #fff; box-shadow:0 0 0 1.5px var(--green);}
+.t-item.free::before{background:#fff; box-shadow:0 0 0 1.5px var(--free-ink);}
+.t-item.past{opacity:.55;}
+
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:12px 14px; box-shadow:0 1px 3px rgba(0,0,0,.04);}
+.card .row1{display:flex; justify-content:space-between; align-items:baseline; gap:8px;}
+.card .time{font-weight:800; color:var(--green); font-size:15px; white-space:nowrap;}
+.card .title{font-weight:800; font-size:15.5px;}
+.card .meta{font-size:13px; color:var(--muted); font-weight:600; margin-top:3px; line-height:1.7;}
+.badge{display:inline-block; font-size:11.5px; font-weight:800; border-radius:999px; padding:2px 10px; margin-inline-start:6px; vertical-align:2px;}
+.badge.دعوة{background:#EDE9FE; color:#5B21B6;}
+.badge.اجتماع{background:#DBEAFE; color:#1D4ED8;}
+.badge.عزاء{background:#F3F4F6; color:#374151;}
+.badge.فرح{background:#FCE7F3; color:#9D174D;}
+.badge.موعد{background:#FEF3C7; color:#92400E;}
+
+.free-card{background:var(--free); border:1px dashed #A7D8B4; border-radius:var(--radius); padding:9px 14px; color:var(--free-ink); font-weight:700; font-size:13.5px; display:flex; justify-content:space-between; align-items:center;}
+.free-card .len{font-weight:800; font-size:12.5px; background:#fff; border-radius:999px; padding:2px 10px;}
+
+.actions{display:flex; gap:6px; margin-top:9px; flex-wrap:wrap;}
+.actions button{font-family:inherit; font-size:12.5px; font-weight:700; border-radius:9px; padding:6px 12px; border:1px solid var(--line); background:#fff; color:var(--ink); cursor:pointer;}
+.actions .del{color:var(--danger); border-color:#F1C6C6;}
+.actions .ics{color:var(--green); border-color:#BFDCC9;}
+
+.empty{text-align:center; color:var(--muted); font-weight:700; padding:28px 10px; font-size:14px;}
+.empty .big{font-size:34px; margin-bottom:6px;}
+
+/* ===== النموذج ===== */
+form .field{margin-bottom:12px;}
+form label{display:block; font-size:13.5px; font-weight:800; margin-bottom:5px; color:var(--green-dark);}
+form input, form select, form textarea{width:100%; font-family:inherit; font-size:15px; font-weight:600; padding:11px 12px; border:1.5px solid var(--line); border-radius:11px; background:#fff; color:var(--ink);}
+form input:focus, form select:focus, form textarea:focus{outline:none; border-color:var(--green); box-shadow:0 0 0 3px rgba(20,83,43,.12);}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.type-pills{display:flex; gap:6px; flex-wrap:wrap;}
+.type-pills button{font-family:inherit; font-size:13px; font-weight:800; border-radius:999px; padding:7px 15px; border:1.5px solid var(--line); background:#fff; color:var(--muted); cursor:pointer;}
+.type-pills button.on{background:var(--green); border-color:var(--green); color:#fff;}
+.submit{width:100%; background:var(--green); color:#fff; border:0; border-radius:12px; font-family:inherit; font-size:16px; font-weight:800; padding:14px; margin-top:6px; cursor:pointer; box-shadow:0 3px 8px rgba(20,83,43,.25);}
+.submit:active{transform:scale(.99);}
+.cancel-edit{width:100%; background:none; border:0; color:var(--muted); font-family:inherit; font-weight:700; font-size:13.5px; padding:10px; cursor:pointer;}
+
+/* ===== زر الإضافة العائم ===== */
+.fab{position:fixed; bottom:20px; left:20px; width:58px; height:58px; border-radius:50%; background:var(--gold); color:#1F1500; border:0; font-size:30px; font-weight:800; cursor:pointer; box-shadow:0 5px 14px rgba(0,0,0,.25); z-index:30; line-height:0;}
+
+.day-group{margin-bottom:6px;}
+.day-head{font-size:13.5px; font-weight:800; color:var(--muted); margin:14px 2px 7px;}
+.day-head b{color:var(--green);}
+.list-card{margin-bottom:9px;}
+
+/* ===== حالة الاعتذار + المزامنة ===== */
+.card.declined{opacity:.65; background:#FCFCFA;}
+.badge.declined-badge{background:#FEE2E2; color:#991B1B;}
+.actions .apology{color:#92400E; border-color:#EAD48A; background:#FFFBEB;}
+.actions .congrats{color:#9D174D; border-color:#F5C6DB; background:#FDF2F8;}
+.badge.congrats-badge{background:#DCFCE7; color:#166534;}
+
+/* ===== نافذة الاعتذار ===== */
+.modal{position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:50; display:flex; align-items:flex-end; justify-content:center;}
+.modal-box{background:#fff; border-radius:18px 18px 0 0; padding:16px 16px 24px; width:100%; max-width:640px; max-height:88vh; overflow-y:auto;}
+.modal-title{font-size:16px; font-weight:800; color:var(--green); margin-bottom:10px;}
+
+@media (prefers-reduced-motion:no-preference){
+  .card, .free-card{animation:pop .25s ease;}
+  @keyframes pop{from{opacity:0; transform:translateY(5px);} to{opacity:1; transform:none;}}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>مفكرة المختار</h1>
+  <div class="sub" id="headerDate"></div>
+  <div class="sub" id="syncBadge">📴 وضع محلي</div>
+  <div class="today-count" id="todayCount">اليوم: 0</div>
+</header>
+
+<div class="tabs">
+  <button id="tabToday" class="active" onclick="showTab('today')">📅 اليوم</button>
+  <button id="tabUpcoming" onclick="showTab('upcoming')">🗓️ القادم</button>
+  <button id="tabAdd" onclick="showTab('add')">➕ إضافة</button>
+</div>
+
+<main>
+  <div id="notifNotice" class="notice hidden">
+    🔔 لتوصلك التنبيهات، لازم تسمح بالإشعارات.
+    <br><button onclick="askNotif()">تفعيل الإشعارات</button>
+  </div>
+
+  <!-- اليوم -->
+  <section id="viewToday">
+    <div class="section-title">جدول اليوم ووقت الفراغ</div>
+    <div id="todayTimeline" class="timeline"></div>
+  </section>
+
+  <!-- القادم -->
+  <section id="viewUpcoming" class="hidden">
+    <div class="section-title">كل المواعيد القادمة</div>
+    <div id="upcomingList"></div>
+  </section>
+
+  <!-- إضافة / تعديل -->
+  <section id="viewAdd" class="hidden">
+    <div class="section-title" id="formTitle">موعد جديد</div>
+    <form onsubmit="saveEvent(event)">
+      <div class="field">
+        <label>نوع المناسبة</label>
+        <div class="type-pills" id="typePills">
+          <button type="button" data-t="دعوة" class="on">دعوة</button>
+          <button type="button" data-t="اجتماع">اجتماع</button>
+          <button type="button" data-t="عزاء">عزاء</button>
+          <button type="button" data-t="فرح">فرح</button>
+          <button type="button" data-t="موعد">موعد</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>المناسبة *</label>
+        <input id="fTitle" required placeholder="مثال: غدا عند آل حمود">
+      </div>
+      <div class="field">
+        <label>مين الداعي / صاحب المناسبة</label>
+        <input id="fHost" placeholder="مثال: الحاج أبو علي">
+      </div>
+      <div class="field">
+        <label>رقم واتساب الداعي (اختياري — للاعتذار)</label>
+        <input id="fPhone" placeholder="مثال: 70123456">
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>التاريخ *</label>
+          <input id="fDate" type="date" required>
+        </div>
+        <div class="field">
+          <label>الساعة *</label>
+          <input id="fTime" type="time" required>
+        </div>
+      </div>
+      <div class="grid2">
+        <div class="field">
+          <label>المدة التقريبية</label>
+          <select id="fDur">
+            <option value="30">نص ساعة</option>
+            <option value="60" selected>ساعة</option>
+            <option value="90">ساعة ونص</option>
+            <option value="120">ساعتين</option>
+            <option value="180">3 ساعات</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>ذكّرني قبل</label>
+          <select id="fRemind">
+            <option value="15">ربع ساعة</option>
+            <option value="30" selected>نص ساعة</option>
+            <option value="60">ساعة</option>
+            <option value="120">ساعتين</option>
+            <option value="1440">يوم كامل</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>المكان</label>
+        <input id="fPlace" placeholder="مثال: بر الياس — الشارع العام">
+      </div>
+      <div class="field">
+        <label>ملاحظات</label>
+        <textarea id="fNotes" rows="2" placeholder="أي تفاصيل إضافية…"></textarea>
+      </div>
+      <button class="submit" id="submitBtn">💾 حفظ الموعد</button>
+      <button type="button" class="cancel-edit hidden" id="cancelEdit" onclick="resetForm()">إلغاء التعديل</button>
+    </form>
+  </section>
+</main>
+
+<button class="fab" onclick="showTab('add')" aria-label="إضافة موعد">+</button>
+
+<!-- نافذة الاعتذار -->
+<div id="apologyModal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-title">🙏 اعتذار عن المشاركة</div>
+    <div class="field">
+      <label>سبب الاعتذار</label>
+      <div class="type-pills" id="reasonPills">
+        <button type="button" data-r="ارتباطي بموعد آخر بنفس الوقت" class="on">ارتباط بموعد آخر</button>
+        <button type="button" data-r="وعكة صحية طارئة">وعكة صحية</button>
+        <button type="button" data-r="ظرف عائلي طارئ">ظرف عائلي</button>
+        <button type="button" data-r="سفري خارج المنطقة">سفر</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>نص الرسالة — عدّل عليه متل ما بدك قبل الإرسال</label>
+      <textarea id="apologyText" rows="7"></textarea>
+    </div>
+    <div class="field">
+      <label>رقم واتساب الداعي (إذا فاضي بيفتح الواتساب وبتختار جهة الاتصال)</label>
+      <input id="apologyPhone" placeholder="مثال: 70123456 أو 96170123456">
+    </div>
+    <button class="submit" onclick="sendApology()">📤 إرسال عالواتساب</button>
+    <button type="button" class="cancel-edit" onclick="closeApology()">إلغاء</button>
+  </div>
+</div>
+
+<!-- نافذة التهنئة والشكر بعد المناسبة -->
+<div id="congratsModal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-title">💐 تهنئة وشكر بعد المناسبة</div>
+    <div class="field">
+      <label>نوع التهنئة</label>
+      <div class="type-pills" id="congratsPills">
+        <button type="button" data-k="شكر">شكر عالضيافة</button>
+        <button type="button" data-k="عرس">عرس / خطوبة</button>
+        <button type="button" data-k="مولود">مولود</button>
+        <button type="button" data-k="تخرج">تخرج</button>
+        <button type="button" data-k="قرآن">حفظ قرآن</button>
+        <button type="button" data-k="افتتاح">افتتاح</button>
+      </div>
+    </div>
+    <div class="field">
+      <label>نص الرسالة — عدّل عليه متل ما بدك قبل الإرسال</label>
+      <textarea id="congratsText" rows="7"></textarea>
+    </div>
+    <div class="field">
+      <label>رقم واتساب الداعي (إذا فاضي بيفتح الواتساب وبتختار جهة الاتصال)</label>
+      <input id="congratsPhone" placeholder="مثال: 70123456 أو 96170123456">
+    </div>
+    <button class="submit" onclick="sendCongrats()">📤 إرسال عالواتساب</button>
+    <button type="button" class="cancel-edit" onclick="closeCongrats()">إلغاء</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+"use strict";
+/* ================= Firebase — مزامنة الفريق ================= */
+/* إعدادات مشروع mofkira — نسخة الصديق */
+var firebaseConfig = {
+  apiKey: "AIzaSyANJ3XgDl39SDGGvem7h0RfCkmWeIgF_ZM",
+  authDomain: "mofkira.firebaseapp.com",
+  projectId: "mofkira",
+  storageBucket: "mofkira.firebasestorage.app",
+  messagingSenderId: "264638939006",
+  appId: "1:264638939006:web:cb8bd98bc912d24381bd2f"
+};
+var db = null, cloudMode = false;
+try{
+  if(typeof firebase !== "undefined" && firebaseConfig.apiKey.indexOf("PASTE") === -1){
+    firebase.initializeApp(firebaseConfig);
+    db = firebase.firestore();
+    try{ db.enablePersistence({synchronizeTabs:true}); }catch(e){}
+    cloudMode = true;
+  }
+}catch(e){ console.log("Firebase init:", e); }
+
+/* اسم المستخدم — ليبين مين ضاف كل موعد */
+var myName = "";
+try{ myName = localStorage.getItem("agenda_user") || ""; }catch(e){}
+function ensureName(){
+  if(myName) return;
+  var n = prompt("شو اسمك؟ (ليبين للفريق مين ضاف الموعد)");
+  myName = (n || "").trim() || "بدون اسم";
+  try{ localStorage.setItem("agenda_user", myName); }catch(e){}
+}
+
+/* التنبيهات المرسلة — لكل جهاز لحاله (منشان يوصل التذكير لكل واحد بالفريق) */
+var notifiedIds = {};
+try{ notifiedIds = JSON.parse(localStorage.getItem("agenda_notified") || "{}"); }catch(e){}
+function markNotified(id){
+  notifiedIds[id] = 1;
+  try{ localStorage.setItem("agenda_notified", JSON.stringify(notifiedIds)); }catch(e){}
+}
+
+/* كتابة/حذف سجل واحد — per-record حتى ما يصير stale overwrite بين الأجهزة */
+function saveRecord(ev){
+  if(cloudMode){
+    db.collection("mawaeed").doc(ev.id).set(ev, {merge:true}).catch(function(err){ console.log("save:", err); });
+  } else {
+    persist(events);
+  }
+}
+function deleteRecord(id){
+  if(cloudMode){
+    db.collection("mawaeed").doc(id).delete().catch(function(err){ console.log("delete:", err); });
+  } else {
+    events = events.filter(function(x){ return x.id !== id; });
+    persist(events);
+  }
+}
+/* ================= تخزين ================= */
+var STORE_KEY = "mokhtar_agenda_v1";
+var memFallback = null; // بحال المتصفح مانع التخزين (بالمعاينة مثلاً)
+function loadEvents(){
+  try{
+    var raw = localStorage.getItem(STORE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  }catch(e){ return memFallback || []; }
+}
+function persist(list){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(list)); }
+  catch(e){ memFallback = list; }
+}
+
+var events = loadEvents();
+var editingId = null;
+var currentType = "دعوة";
+
+/* ================= أدوات وقت ================= */
+var DAYS = ["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+function pad(n){ return (n<10?"0":"")+n; }
+function todayStr(){
+  var d = new Date();
+  return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+}
+function evDate(ev){ return new Date(ev.date+"T"+ev.time); }
+function fmtTime(t){
+  var h = parseInt(t.split(":")[0],10), m = t.split(":")[1];
+  var ap = h < 12 ? "صباحاً" : "مساءً";
+  var h12 = h % 12; if(h12===0) h12 = 12;
+  return h12+":"+m+" "+ap;
+}
+function fmtDateHuman(ds){
+  var d = new Date(ds+"T12:00");
+  return DAYS[d.getDay()]+" "+d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear();
+}
+function minsToTxt(mins){
+  var h = Math.floor(mins/60), m = mins%60, parts=[];
+  if(h===1) parts.push("ساعة"); else if(h===2) parts.push("ساعتين"); else if(h>2) parts.push(h+" ساعات");
+  if(m>0) parts.push(m+" دقيقة");
+  return parts.join(" و") || "دقائق";
+}
+
+/* ================= تبويبات ================= */
+function showTab(name){
+  ["today","upcoming","add"].forEach(function(t){
+    document.getElementById("view"+t[0].toUpperCase()+t.slice(1)).classList.toggle("hidden", t!==name);
+    document.getElementById("tab"+t[0].toUpperCase()+t.slice(1)).classList.toggle("active", t===name);
+  });
+  if(name!=="add" && editingId) resetForm();
+  render();
+}
+
+/* ================= نموذج ================= */
+document.getElementById("typePills").addEventListener("click", function(e){
+  if(e.target.tagName!=="BUTTON") return;
+  currentType = e.target.getAttribute("data-t");
+  this.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b===e.target); });
+});
+
+function saveEvent(e){
+  e.preventDefault();
+  ensureName();
+  var orig = editingId ? events.find(function(x){ return x.id===editingId; }) : null;
+  var ev = {
+    id: editingId || (Date.now()+"-"+Math.random().toString(36).slice(2,7)),
+    type: currentType,
+    title: document.getElementById("fTitle").value.trim(),
+    host: document.getElementById("fHost").value.trim(),
+    phone: document.getElementById("fPhone").value.trim(),
+    date: document.getElementById("fDate").value,
+    time: document.getElementById("fTime").value,
+    dur: parseInt(document.getElementById("fDur").value,10),
+    remind: parseInt(document.getElementById("fRemind").value,10),
+    place: document.getElementById("fPlace").value.trim(),
+    notes: document.getElementById("fNotes").value.trim(),
+    addedBy: orig ? (orig.addedBy || myName) : myName,
+    status: orig ? (orig.status || "") : ""
+  };
+  if(!cloudMode){
+    if(editingId){ events = events.map(function(x){ return x.id===editingId ? ev : x; }); }
+    else { events.push(ev); }
+  }
+  saveRecord(ev);
+  resetForm();
+  showTab(ev.date===todayStr() ? "today" : "upcoming");
+}
+
+function resetForm(){
+  editingId = null;
+  document.querySelector("form").reset();
+  document.getElementById("fDate").value = todayStr();
+  currentType = "دعوة";
+  document.querySelectorAll("#typePills button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-t")==="دعوة"); });
+  document.getElementById("formTitle").textContent = "موعد جديد";
+  document.getElementById("submitBtn").innerHTML = "💾 حفظ الموعد";
+  document.getElementById("cancelEdit").classList.add("hidden");
+}
+
+function editEvent(id){
+  var ev = events.find(function(x){ return x.id===id; });
+  if(!ev) return;
+  editingId = id;
+  document.getElementById("fTitle").value = ev.title;
+  document.getElementById("fHost").value = ev.host;
+  document.getElementById("fPhone").value = ev.phone || "";
+  document.getElementById("fDate").value = ev.date;
+  document.getElementById("fTime").value = ev.time;
+  document.getElementById("fDur").value = ev.dur;
+  document.getElementById("fRemind").value = ev.remind;
+  document.getElementById("fPlace").value = ev.place;
+  document.getElementById("fNotes").value = ev.notes;
+  currentType = ev.type;
+  document.querySelectorAll("#typePills button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-t")===ev.type); });
+  document.getElementById("formTitle").textContent = "تعديل الموعد";
+  document.getElementById("submitBtn").innerHTML = "💾 حفظ التعديل";
+  document.getElementById("cancelEdit").classList.remove("hidden");
+  showTab("add");
+}
+
+function deleteEvent(id){
+  var ev = events.find(function(x){ return x.id===id; });
+  if(!ev) return;
+  if(!confirm("أكيد بدك تحذف: «"+ev.title+"»؟")) return;
+  deleteRecord(id);
+  render();
+}
+
+/* ================= عرض اليوم + الفراغ ================= */
+var DAY_START = 8*60, DAY_END = 22*60; // نافذة اليوم 8 صباحاً – 10 مساءً
+
+function eventCardHTML(ev, showDate){
+  var meta = [];
+  if(ev.host) meta.push("👤 الداعي: <b>"+esc(ev.host)+"</b>");
+  if(ev.place) meta.push("📍 "+esc(ev.place));
+  if(showDate) meta.push("🗓️ "+fmtDateHuman(ev.date));
+  if(ev.notes) meta.push("📝 "+esc(ev.notes));
+  if(ev.addedBy) meta.push("✍️ ضافه: <b>"+esc(ev.addedBy)+"</b>");
+  var declined = ev.status === "معتذر";
+  return '<div class="card'+(declined ? " declined" : "")+'">'
+    + '<div class="row1"><span class="title">'+esc(ev.title)
+    + '<span class="badge '+ev.type+'">'+ev.type+'</span>'
+    + (declined ? '<span class="badge declined-badge">🙏 معتذر</span>' : '')
+    + (ev.congrats ? '<span class="badge congrats-badge">💐 تمت التهنئة</span>' : '')
+    + '</span><span class="time">'+fmtTime(ev.time)+'</span></div>'
+    + (meta.length ? '<div class="meta">'+meta.join("<br>")+'</div>' : "")
+    + '<div class="actions">'
+    + (declined
+        ? '<button onclick="undoApology(\''+ev.id+'\')">↩️ إلغاء الاعتذار</button>'
+        : '<button class="apology" onclick="openApology(\''+ev.id+'\')">🙏 اعتذار</button>'
+          + '<button class="congrats" onclick="openCongrats(\''+ev.id+'\')">💐 تهنئة</button>')
+    + '<button class="ics" onclick="downloadICS(\''+ev.id+'\')">⏰ للرزنامة</button>'
+    + '<button onclick="editEvent(\''+ev.id+'\')">✏️ تعديل</button>'
+    + '<button class="del" onclick="deleteEvent(\''+ev.id+'\')">🗑️ حذف</button>'
+    + '</div></div>';
+}
+
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+
+function renderToday(){
+  var t = todayStr();
+  var list = events.filter(function(e){ return e.date===t; })
+                   .sort(function(a,b){ return a.time.localeCompare(b.time); });
+  document.getElementById("todayCount").textContent = "اليوم: "+list.length;
+
+  var box = document.getElementById("todayTimeline");
+  if(list.length===0){
+    box.innerHTML = '<div class="empty"><div class="big">🌿</div>ما عندك ولا مناسبة اليوم — يومك كله فراغ!<br>اضغط + لتضيف موعد.</div>';
+    return;
+  }
+
+  var now = new Date();
+  var nowMin = now.getHours()*60 + now.getMinutes();
+  var html = "", cursor = DAY_START;
+
+  list.forEach(function(ev){
+    var start = parseInt(ev.time.split(":")[0],10)*60 + parseInt(ev.time.split(":")[1],10);
+    var gap = start - cursor;
+    if(gap >= 45){
+      html += '<div class="t-item free"><div class="free-card"><span>🕊️ وقت فراغ ('
+        + fmtTime(pad(Math.floor(cursor/60))+":"+pad(cursor%60)) + " ← "
+        + fmtTime(pad(Math.floor(start/60))+":"+pad(start%60))
+        + ')</span><span class="len">'+minsToTxt(gap)+'</span></div></div>';
+    }
+    var end = start + ev.dur;
+    var past = end < nowMin;
+    html += '<div class="t-item'+(past?" past":"")+'">'+eventCardHTML(ev,false)+'</div>';
+    cursor = Math.max(cursor, end);
+  });
+
+  if(DAY_END - cursor >= 45){
+    html += '<div class="t-item free"><div class="free-card"><span>🕊️ فراغ لآخر اليوم (من '
+      + fmtTime(pad(Math.floor(cursor/60))+":"+pad(cursor%60))
+      + ')</span><span class="len">'+minsToTxt(DAY_END-cursor)+'</span></div></div>';
+  }
+  box.innerHTML = html;
+}
+
+function renderUpcoming(){
+  var t = todayStr();
+  var list = events.filter(function(e){ return e.date >= t; })
+                   .sort(function(a,b){ return (a.date+a.time).localeCompare(b.date+b.time); });
+  var box = document.getElementById("upcomingList");
+  if(list.length===0){
+    box.innerHTML = '<div class="empty"><div class="big">🗓️</div>ما في مواعيد قادمة محفوظة.</div>';
+    return;
+  }
+  var html = "", lastDate = "";
+  list.forEach(function(ev){
+    if(ev.date !== lastDate){
+      lastDate = ev.date;
+      var label = ev.date===t ? "اليوم" : fmtDateHuman(ev.date);
+      html += '<div class="day-head">📌 <b>'+label+'</b></div>';
+    }
+    html += '<div class="list-card">'+eventCardHTML(ev,false)+'</div>';
+  });
+  box.innerHTML = html;
+}
+
+function render(){
+  renderToday();
+  renderUpcoming();
+}
+
+/* ================= التنبيهات ================= */
+function askNotif(){
+  if(!("Notification" in window)){ alert("متصفحك ما بيدعم الإشعارات."); return; }
+  Notification.requestPermission().then(function(){ updateNotifNotice(); });
+}
+function updateNotifNotice(){
+  var show = ("Notification" in window) && Notification.permission !== "granted";
+  document.getElementById("notifNotice").classList.toggle("hidden", !show);
+}
+
+function checkReminders(){
+  var now = new Date();
+  events.forEach(function(ev){
+    if(notifiedIds[ev.id] || ev.status === "معتذر") return;
+    var start = evDate(ev);
+    var remindAt = new Date(start.getTime() - ev.remind*60000);
+    if(now >= remindAt && now < start){
+      markNotified(ev.id);
+      var body = fmtTime(ev.time) + (ev.host ? " — الداعي: "+ev.host : "") + (ev.place ? "\n📍 "+ev.place : "");
+      if(("Notification" in window) && Notification.permission==="granted"){
+        try{ new Notification("🔔 "+ev.type+": "+ev.title, {body:body, dir:"rtl", lang:"ar"}); }catch(e){}
+      }
+      if(navigator.vibrate) navigator.vibrate([200,100,200]);
+    }
+  });
+}
+setInterval(checkReminders, 30000);
+
+/* ================= ملف رزنامة (.ics) — منشان تنبيه أكيد حتى لو التطبيق مسكّر ================= */
+function icsStamp(d){
+  return d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate())+"T"+pad(d.getHours())+pad(d.getMinutes())+"00";
+}
+function downloadICS(id){
+  var ev = events.find(function(x){ return x.id===id; });
+  if(!ev) return;
+  var start = evDate(ev);
+  var end = new Date(start.getTime() + ev.dur*60000);
+  var desc = [];
+  if(ev.host) desc.push("الداعي: "+ev.host);
+  if(ev.notes) desc.push(ev.notes);
+  var ics = [
+    "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//MokhtarAgenda//AR",
+    "BEGIN:VEVENT",
+    "UID:"+ev.id+"@mokhtar-agenda",
+    "DTSTART:"+icsStamp(start),
+    "DTEND:"+icsStamp(end),
+    "SUMMARY:"+ev.type+": "+ev.title,
+    ev.place ? "LOCATION:"+ev.place : "",
+    desc.length ? "DESCRIPTION:"+desc.join(" — ") : "",
+    "BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:تذكير","TRIGGER:-PT"+ev.remind+"M","END:VALARM",
+    "END:VEVENT","END:VCALENDAR"
+  ].filter(Boolean).join("\r\n");
+  var blob = new Blob([ics], {type:"text/calendar;charset=utf-8"});
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "moaed.ics";
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ================= الاعتذار عالواتساب ================= */
+var apologyEv = null;
+function apologyTemplate(ev, reason){
+  return "السلام عليكم" + (ev.host ? " " + ev.host : "") + "، يعطيكم العافية.\n"
+    + "للأسف مضطر أعتذر عن حضور «" + ev.title + "» يوم " + fmtDateHuman(ev.date) + " الساعة " + fmtTime(ev.time)
+    + " بسبب " + reason + ".\n"
+    + "إن شاء الله منعوّضها بأقرب مناسبة، وتقبلوا كل الاحترام والتقدير.\n"
+    + (myName || "");
+}
+function openApology(id){
+  ensureName();
+  apologyEv = events.find(function(x){ return x.id === id; });
+  if(!apologyEv) return;
+  var reason = document.querySelector("#reasonPills button.on").getAttribute("data-r");
+  document.getElementById("apologyText").value = apologyTemplate(apologyEv, reason);
+  document.getElementById("apologyPhone").value = apologyEv.phone || "";
+  document.getElementById("apologyModal").classList.remove("hidden");
+}
+function closeApology(){
+  document.getElementById("apologyModal").classList.add("hidden");
+  apologyEv = null;
+}
+document.getElementById("reasonPills").addEventListener("click", function(e){
+  if(e.target.tagName !== "BUTTON" || !apologyEv) return;
+  this.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b === e.target); });
+  document.getElementById("apologyText").value = apologyTemplate(apologyEv, e.target.getAttribute("data-r"));
+});
+document.getElementById("apologyModal").addEventListener("click", function(e){
+  if(e.target === this) closeApology();
+});
+function waNumber(raw){
+  var d = String(raw || "").replace(/\D/g, "");
+  if(!d) return "";
+  if(d.indexOf("00") === 0) d = d.slice(2);
+  if(d.charAt(0) === "0") d = "961" + d.slice(1); /* رقم لبناني محلي → دولي */
+  else if(d.length <= 8) d = "961" + d;           /* 70123456 بلا صفر → دولي */
+  return d;
+}
+function sendApology(){
+  if(!apologyEv) return;
+  var txt = document.getElementById("apologyText").value.trim();
+  if(!txt){ alert("الرسالة فاضية!"); return; }
+  var rawPhone = document.getElementById("apologyPhone").value.trim();
+  var num = waNumber(rawPhone);
+  var url = num ? "https://wa.me/" + num + "?text=" + encodeURIComponent(txt)
+                : "https://wa.me/?text=" + encodeURIComponent(txt);
+  apologyEv.status = "معتذر";
+  if(rawPhone) apologyEv.phone = rawPhone;
+  saveRecord(apologyEv);
+  closeApology();
+  render();
+  window.open(url, "_blank");
+}
+function undoApology(id){
+  var ev = events.find(function(x){ return x.id === id; });
+  if(!ev) return;
+  ev.status = "";
+  saveRecord(ev);
+  render();
+}
+
+/* ================= التهنئة والشكر بعد المناسبة ================= */
+var congratsEv = null;
+function congratsBody(key){
+  if(key === "عرس")    return "ألف مبروك، الله يهنيهم ويسعدهم ويرزقهم الذرية الصالحة، والعقبال عند أحبابكم";
+  if(key === "مولود")  return "ألف مبروك المولود الجديد، الله يخليلكم ياه ويقر عيونكم فيه ويجعله من الذرية الصالحة";
+  if(key === "تخرج")   return "ألف مبروك التخرج والنجاح، الله يوفقه لما فيه الخير ويفتحله أبواب المستقبل، والعقبال للشهادات الأعلى";
+  if(key === "قرآن")   return "ألف مبروك حفظ القرآن الكريم، الله يجعله شفيعاً له ولكم يوم القيامة ويثبته على طاعته، فرحة كبيرة تستاهلوها";
+  if(key === "افتتاح") return "مبروك الافتتاح، الله يبارك بالشغل ويرزقكم من واسع فضله ويكتبلكم التوفيق";
+  return "بشكركم من كل قلبي على الدعوة الكريمة وحسن الاستقبال"; /* شكر عام */
+}
+function congratsTemplate(ev, key){
+  return "السلام عليكم" + (ev.host ? " " + ev.host : "") + "، يعطيكم العافية.\n"
+    + "تشرفت بحضور «" + ev.title + "»، " + congratsBody(key) + ".\n"
+    + "صراحة الجو كان كتير حلو والضيافة عالمستوى، الله يديم الأفراح والمحبة بينّا.\n"
+    + (myName || "");
+}
+function defaultCongratsKey(ev){
+  if(ev.type === "فرح") return "عرس";
+  return "شكر";
+}
+function openCongrats(id){
+  ensureName();
+  congratsEv = events.find(function(x){ return x.id === id; });
+  if(!congratsEv) return;
+  var def = defaultCongratsKey(congratsEv);
+  document.querySelectorAll("#congratsPills button").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-k") === def);
+  });
+  document.getElementById("congratsText").value = congratsTemplate(congratsEv, def);
+  document.getElementById("congratsPhone").value = congratsEv.phone || "";
+  document.getElementById("congratsModal").classList.remove("hidden");
+}
+function closeCongrats(){
+  document.getElementById("congratsModal").classList.add("hidden");
+  congratsEv = null;
+}
+document.getElementById("congratsPills").addEventListener("click", function(e){
+  if(e.target.tagName !== "BUTTON" || !congratsEv) return;
+  this.querySelectorAll("button").forEach(function(b){ b.classList.toggle("on", b === e.target); });
+  document.getElementById("congratsText").value = congratsTemplate(congratsEv, e.target.getAttribute("data-k"));
+});
+document.getElementById("congratsModal").addEventListener("click", function(e){
+  if(e.target === this) closeCongrats();
+});
+function sendCongrats(){
+  if(!congratsEv) return;
+  var txt = document.getElementById("congratsText").value.trim();
+  if(!txt){ alert("الرسالة فاضية!"); return; }
+  var rawPhone = document.getElementById("congratsPhone").value.trim();
+  var num = waNumber(rawPhone);
+  var url = num ? "https://wa.me/" + num + "?text=" + encodeURIComponent(txt)
+                : "https://wa.me/?text=" + encodeURIComponent(txt);
+  congratsEv.congrats = true;
+  if(rawPhone) congratsEv.phone = rawPhone;
+  saveRecord(congratsEv);
+  closeCongrats();
+  render();
+  window.open(url, "_blank");
+}
+
+/* ================= مزامنة لحظية من Firestore ================= */
+if(cloudMode){
+  db.collection("mawaeed").onSnapshot(function(snap){
+    var list = [];
+    snap.forEach(function(d){ list.push(d.data()); });
+    events = list;
+    render();
+  }, function(err){ console.log("sync error:", err); });
+}
+
+/* ================= إقلاع ================= */
+function boot(){
+  var d = new Date();
+  document.getElementById("headerDate").textContent = DAYS[d.getDay()]+" "+d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear();
+  document.getElementById("fDate").value = todayStr();
+  updateNotifNotice();
+  document.getElementById("syncBadge").textContent = cloudMode
+    ? "☁️ المزامنة مع الفريق شغالة"
+    : "📴 وضع محلي — المزامنة مش مفعّلة بعد";
+  render();
+  checkReminders();
+}
+boot();
+
+/* تسجيل الـ Service Worker منشان يشتغل التثبيت والـ offline */
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").catch(function(e){ console.log("SW:", e); });
+}
+</script>
+</body>
+</html>
